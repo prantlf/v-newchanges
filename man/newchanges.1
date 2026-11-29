@@ -6,61 +6,46 @@ newchanges - manages changelog file with conventional commit messages
 .SH SYNOPSIS
 .B newchanges
 [-c|--config
-.I name
-] [-l|--log
-.I
-file
-] [-h|--heading
-.I
-level
-]
+.IR name ]
+[-l|--log
+.IR file ]
+[-u|--try-unshallow]
 .br
+[-h|--heading
+.IR level ]
 [-t|--tag-prefix
-.I
-prefix
-] [-l|--logged-types
-.I
-types
-] [-f|--from
-.I
-hash
-]
+.IR prefix ]
+[-l|--logged-types
+.IR types ]
 .br
+[-f|--from
+.IR hash ]
 [-t|--to
-.I
-hash
-] [-u|--try-unshallow] [-p|--path
-.I
-path
-]
-.br
+.IR hash ]
+[-p|--path
+.IR path ]
 [-r|--repo-url
-.I
-url
-] [-o|--override-version
-.I
-version
-]
+.IR url ]
+.br
+[-o|--override-version
+.IR version ]
+[-g|--override-product
+.IR version ]
 .br
 [-e|--write-changes
-.I
-file
-] [-w|--write-version
-.I
-file
-]
+.IR file ]
+[-w|--write-version
+.IR file ]
 .br
-[-a|--assume-patch] [-0|--bump-major-0] [--pre-release]
+[-a|--assume-patch] [-0|--bump-major-0] [-b|--bump-product]
 .br
-[--pre-id
-.I
-id
-] [-d|--dry-run] [-N|--no-failure]
+[--pre-release] [--pre-id
+.IR id ]
+[-d|--dry-run] [-N|--no-failure]
 .br
 [-i|--print-last] [-q|--quiet] [-v|--verbose]
 .br
-[-V|--version] [-h|--help]
-[
+[-V|--version] [-h|--help] [
 .I command
 ]
 .RE
@@ -108,6 +93,9 @@ URL of the git repository (default: from git)
 .IP "-o|--override-version version"
 set the new version to the specified value
 .B
+.IP "-g|--override-product version"
+set the product version to the specified value
+.B
 .IP "-e|--write-changes file"
 write the new changes to the specified file
 .B
@@ -119,6 +107,9 @@ assume a patch release for insignificant commits
 .B
 .IP "-0|--bump-major-0"
 bump the major version also if it is 0
+.B
+.IP "-b|--bump-product"
+bump the product version using pattern YY.Q.NNN
 .B
 .IP "pre-release"
 bump the existing pre-release number

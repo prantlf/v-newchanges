@@ -39,11 +39,12 @@ Updates the changelog file using git log messages by default if no command is sp
     -p|--path <path>          consider only specific path (default: git root)
     -r|--repo-url <url>       URL of the git repository (default: from git)
     -o|--override-version <v> set the new version to the specified value
-    --override-product <v>    set the product version to the specified value
+    -g|--override-product <v> set the product version to the specified value
     -e|--write-changes <file> write the new changes to the specified file
     -w|--write-version <file> write the version number to the specified file
     -a|--assume-patch         assume a patch release for insignificant commits
     -0|--bump-major-0         bump the major version also if it is 0
+    -b|--bump-product         bump the product version using pattern YY.Q.NNN
     --pre-release             bump the existing pre-release number
     --pre-id <id>             first pre-release identifier (default: "next")
     -d|--dry-run              print the new changes on the console only
@@ -252,6 +253,23 @@ subject_re = ^\s*(?<description>.+)\s*\((?<type>[^ ]+)(?:\s*,\s*#(?<issue>[^ ]+)
 ```
 subject_re = ^\s*(?<description>.+)$
 footer_re = ^(?:Type:\s*(?<type>[^ ]+))|(?:Fixes\s*#(?<issue>[^ ]+)(?:\s*#(?<issue>[^ ]+))?)\s*$
+```
+
+### Product Version
+
+Except for the semver version, the package can be assigned a "product version". It's displayed together with the version in changelog. It can, but doesn't have to be included in commit messages.
+
+Configuration:
+
+```
+version-re=^(?<heading>#+)\s+(?:(?<product>\d+\.\d+\.\d+) +\((?<version>\d+\.\d+\.\d+(?:-[.0-9A-Za-z-]+)?)\)|(?<version>\d+\.\d+\.\d+(?:-[.0-9A-Za-z-]+)?)|(?:\[(?<product>\d+\.\d+\.\d+) +\((?<version>\d+\.\d+\.\d+(?:-[.0-9A-Za-z-]+)?)\)\])|(?:\[(?<version>\d+\.\d+\.\d+(?:-[.0-9A-Za-z-]+)?)\]))(?:.+\((?<date>\d+-\d+-\d+)\))?$
+version-tpl = {heading} [{product} ({version})]({repo_url}/compare/{tag_prefix}{prev_version}...{tag_prefix}{version}) ({date})
+```
+
+Changelog:
+
+```
+## [26.4.2 (14.0.3)](https://github.com/prantlf/jsonlint/compare/v14.0.2...v14.0.3) (2023-04-27)
 ```
 
 ## Contributing

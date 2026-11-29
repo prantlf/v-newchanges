@@ -26,10 +26,12 @@ Options:
   -p|--path <path>          consider only specific path (default: git root)
   -r|--repo-url <url>       URL of the git repository (default: from git)
   -o|--override-version <v> set the new version to the specified value
+  -g|--override-product <v> set the product version to the specified value
   -e|--write-changes <file> write the new changes to the specified file
   -w|--write-version <file> write the version number to the specified file
   -a|--assume-patch         assume a patch release for insignificant commits
   -0|--bump-major-0         bump the major version also if it is 0
+  -b|--bump-product         bump the product version using pattern YY.Q.NNN
   --pre-release             bump the existing pre-release number
   --pre-id <id>             first pre-release identifier (default: "next")
   -d|--dry-run              print the new changes on the console only
@@ -64,6 +66,7 @@ struct Opts {
 	write_version    string @[json: 'write-version']
 	assume_patch     bool   @[json: 'assume-patch']
 	bump_major_0     bool   @[json: 'bump-major-0']
+	bump_product     bool   @[json: 'bump-product']
 	pre_release      bool   @[json: 'pre-release']
 	pre_id           string = 'next' @[json: 'pre-id']
 	dry_run          bool   @[json: 'dry-run']
@@ -154,12 +157,12 @@ fn body(mut opts Opts, _args []string) ! {
 				if opts.verbose {
 					println('\n')
 				}
-				product := if last_prod != '' {
+				show_product := if last_prod != '' {
 					' (product ${last_prod})'
 				} else {
 					''
 				}
-				println('version ${last_ver}${product} and ${last_line - first_line} lines printed')
+				println('version ${last_ver}${show_product} and ${last_line - first_line} lines printed')
 			}
 			if opts.write_changes != '' {
 				write_file(opts.write_changes, contents)!
@@ -230,9 +233,11 @@ fn body(mut opts Opts, _args []string) ! {
 
 	next_product := if opts.override_product != '' {
 		opts.override_product
+	} else if opts.bump_product {
+		new_product := compute_next_product(last_product)
+		new_product
 	} else {
-		product := compute_next_product(last_product)
-		product
+		last_product
 	}
 
 	new_changes :=
@@ -275,12 +280,12 @@ fn body(mut opts Opts, _args []string) ! {
 			''
 		}
 		println('${prefix}discovered ${commits.len} classified commit${commit_pl} from ${all_commit_count} total ${loc}')
-		product := if next_product != '' {
+		show_product := if next_product != '' {
 			' (product ${next_product})'
 		} else {
 			''
 		}
-		println('version ${next_version} (${next_date})${product} and ${new_changes.len} lines ${suffix}')
+		println('version ${next_version} (${next_date})${show_product} and ${new_changes.len} lines ${suffix}')
 	}
 	if opts.write_changes != '' {
 		if contents == '' {
